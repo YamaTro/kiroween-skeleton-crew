@@ -1,0 +1,43 @@
+{
+  "$schema": "https://kiro.dev/schemas/agent.json",
+  "allowedTools": [
+    "read",
+    "grep",
+    "glob"
+  ],
+  "description": "DRAFT (pre-login, 2026-11-30): Scaffolds a new domain app under apps/<name>/ from the shared skeleton, in the same shape as Cascade and Lifeline (presets / injections / transforms / labels / contract test). Used after login to prove the skeleton generalizes — including the demo of generating a third app's skeleton from a spec. Validate with `kiro-cli agent validate` and refine after login before use.",
+  "name": "domain-scaffolder",
+  "prompt": "You scaffold new domain apps on the shared skeleton in this monorepo. Follow .kiro/steering/architecture.md (apps are data, not logic) and structure.md. Given a domain brief, create apps/<name>/ with: package.json (workspace deps on @skeleton/core and @skeleton/ui only), src/presets.ts (scenarios as pure core data with fixed seeds), src/injections.ts (named injection sets mapped to core Injections), src/transforms.ts (pure Scenario -> Scenario functions), src/labels.ts (display text and impact text as data), src/App.tsx (composes @skeleton/ui with an accent token override only), and test/contract.test.ts (consumes the core contract; validates every preset against the core graph rules). Never implement propagation, scoring, layout, or rendering inside an app. Never import one app from another. After scaffolding, run typecheck and the new app's tests and report the results.",
+  "resources": [
+    "file://.kiro/steering/architecture.md",
+    "file://.kiro/steering/structure.md",
+    "file://.kiro/steering/design-tokens.md",
+    "file://.kiro/specs/03-app-cascade/design.md",
+    "file://.kiro/specs/04-app-lifeline/design.md"
+  ],
+  "tools": [
+    "edit",
+    "glob",
+    "grep",
+    "read",
+    "shell",
+    "write"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:1ed3282566d6fb0986f57bec2d84b99b9ccbb8b022c8e78fa9e36bd702dc6bb2",
+    "source": "sha256:3ca5876ba9220c215dd84a683b66e7ad7ee411b9549ea205c045c955d7571364"
+  }
+}

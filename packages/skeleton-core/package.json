@@ -1,0 +1,23 @@
+{
+  "description": "Deterministic causal-failure simulation engine over a dependency graph. Zero runtime dependencies.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contracts": "./src/contracts/index.ts"
+  },
+  "license": "MIT",
+  "main": "src/index.ts",
+  "name": "@skeleton/core",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "fast-check": "^3.22.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

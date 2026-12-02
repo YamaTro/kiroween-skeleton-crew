@@ -1,0 +1,204 @@
+import { useMemo } from 'react';
+import type { Scenario, SimEvent, Snapshot } from '@skeleton/core';
+import { layoutGraph } from './layout.js';
+import { GRAPH_LAYOUT, SPACE_UNIT_PX } from './tokens.js';
+
+export interface GraphCanvasProps {
+  scenario: Scenario;
+  /** Snapshot for the displayed tick; rendering is a pure function of it. */
+  snapshot: Snapshot;
+  /** Event log up to the displayed tick (drives accessible names). */
+  events: readonly SimEvent[];
+  selectedNodeId: string | null;
+  onSelect: (nodeId: string | null) => void;
+  /** Caption for the graph, e.g. "Dependency graph". */
+  caption?: string;
+}
+
+const HALF = GRAPH_LAYOUT.nodeHalfUnits * SPACE_UNIT_PX;
+
+function px(units: number): number {
+  return units * SPACE_UNIT_PX;
+}
+
+/**
+ * Last node transition per node, from the event log (deterministic).
+ */
+function lastTransitions(events: readonly SimEvent[]): Map<string, SimEvent & { kind: 'node-transition' }> {
+  const map = new Map<string, SimEvent & { kind: 'node-transition' }>();
+  for (const e of events) {
+    if (e.kind === 'node-transition') map.set(e.nodeId, e);
+  }
+  return map;
+}
+
+function accessibleName(label: string, state: string, last: (SimEvent & { kind: 'node-transition' }) | undefined): string {
+  const bits = [`${label} — ${state}`];
+  if (last) {
+    bits.push(`${last.from} to ${last.to} at tick ${last.tick}`);
+    if (last.cause) bits.push(`caused by ${last.cause}`);
+  }
+  return bits.join(', ');
+}
+
+/**
+ * SVG dependency graph. State is NEVER color alone (accessibility steering
+ * rule 3): healthy = circle + check, degraded = triangle + dashed ring,
+ * failed = square + cross. Color tokens reinforce the shape/pattern channel.
+ * Nodes are focusable keyboard-selectable elements with accessible names.
+ */
+export function GraphCanvas({
+  scenario,
+  snapshot,
+  events,
+  selectedNodeId,
+  onSelect,
+  caption = 'Dependency graph',
+}: GraphCanvasProps): JSX.Element {
+  const geometry = useMemo(() => layoutGraph(scenario), [scenario]);
+  const transitions = useMemo(() => lastTransitions(events), [events]);
+
+  const severedKeys = useMemo(
+    () => new Set(snapshot.severedEdges.map((e) => `${e.from}->${e.to}`)),
+    [snapshot],
+  );
+
+  const edges = useMemo(() => {
+    const out: {
+      from: string;
+      to: string;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      severed: boolean;
+      stress: boolean;
+    }[] = [];
+    for (const e of scenario.edges) {
+      const p1 = geometry.positions.get(e.from);
+      const p2 = geometry.positions.get(e.to);
+      if (!p1 || !p2) continue;
+      const severed = severedKeys.has(`${e.from}->${e.to}`);
+      const fromState = snapshot.nodeStates[e.from];
+      const toState = snapshot.nodeStates[e.to];
+      const stress =
+        !severed &&
+        (fromState === 'failed' || fromState === 'degraded') &&
+        toState !== 'failed';
+      out.push({ from: e.from, to: e.to, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, severed, stress });
+    }
+    return out.sort((a, b) => (a.from + '->' + a.to).localeCompare(b.from + '->' + b.to));
+  }, [scenario, geometry, snapshot, severedKeys]);
+
+  const markerId = 'sk-arrowhead';
+
+  return (
+    <div className="sk-canvas" role="group" aria-label={caption}>
+      <svg
+        width={geometry.width}
+        height={geometry.height}
+        viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+        role="presentation"
+      >
+        <defs>
+          <marker id={markerId} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="var(--line)" />
+          </marker>
+        </defs>
+        {edges.map((e) => (
+          <line
+            key={`${e.from}->${e.to}`}
+            x1={e.x1}
+            y1={e.y1}
+            x2={e.x2}
+            y2={e.y2}
+            className={
+              e.severed ? 'sk-edge sk-edge--severed' : e.stress ? 'sk-edge sk-edge--stress' : 'sk-edge'
+            }
+            markerEnd={e.severed ? undefined : `url(#${markerId})`}
+          />
+        ))}
+        {scenario.nodes.map((node) => {
+          const pos = geometry.positions.get(node.id);
+          if (!pos) return null;
+          const state = snapshot.nodeStates[node.id] ?? 'healthy';
+          const last = transitions.get(node.id);
+          const name = accessibleName(node.label, state, last);
+          const selected = selectedNodeId === node.id;
+          return (
+            <g
+              key={node.id}
+              role="button"
+              tabIndex={0}
+              aria-pressed={selected}
+              aria-label={name}
+              transform={`translate(${pos.x}, ${pos.y})`}
+              className={selected ? 'sk-node--selected' : undefined}
+              onClick={() => onSelect(selected ? null : node.id)}
+              onKeyDown={(ev) => {
+                if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+                  ev.preventDefault();
+                  onSelect(selected ? null : node.id);
+                } else if (ev.key === 'Escape') {
+                  onSelect(null);
+                }
+              }}
+            >
+              {state === 'healthy' && (
+                <>
+                  <circle r={HALF} className="sk-node--healthy sk-glyph-shape" strokeWidth={2.5} />
+                  <path
+                    d={`M ${-HALF * 0.45},${0} L ${-HALF * 0.1},${HALF * 0.4} L ${HALF * 0.55},${-HALF * 0.45}`}
+                    className="sk-glyph--healthy"
+                    strokeWidth={2.5}
+                    fill="none"
+                  />
+                </>
+              )}
+              {state === 'degraded' && (
+                <>
+                  <circle r={px(GRAPH_LAYOUT.ringRadiusUnits)} className="sk-ring" strokeWidth={2} />
+                  <polygon
+                    points={`0,${-HALF} ${HALF * 0.95},${HALF * 0.7} ${-HALF * 0.95},${HALF * 0.7}`}
+                    className="sk-node--degraded sk-glyph-shape"
+                    strokeWidth={2.5}
+                  />
+                  <path
+                    d={`M 0,${-HALF * 0.25} L 0,${HALF * 0.15} M ${-HALF * 0.28},${HALF * 0.42} L ${HALF * 0.28},${HALF * 0.42}`}
+                    className="sk-glyph--degraded"
+                    strokeWidth={2.5}
+                    fill="none"
+                  />
+                </>
+              )}
+              {state === 'failed' && (
+                <>
+                  <rect
+                    x={-HALF * 0.9}
+                    y={-HALF * 0.9}
+                    width={HALF * 1.8}
+                    height={HALF * 1.8}
+                    className="sk-node--failed sk-glyph-shape"
+                    strokeWidth={2.5}
+                  />
+                  <path
+                    d={`M ${-HALF * 0.4},${-HALF * 0.4} L ${HALF * 0.4},${HALF * 0.4} M ${HALF * 0.4},${-HALF * 0.4} L ${-HALF * 0.4},${HALF * 0.4}`}
+                    className="sk-glyph--failed"
+                    strokeWidth={3}
+                    fill="none"
+                  />
+                </>
+              )}
+              <text
+                y={px(GRAPH_LAYOUT.labelOffsetUnits)}
+                className="sk-node-label"
+              >
+                {node.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}

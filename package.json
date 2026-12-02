@@ -1,0 +1,19 @@
+{
+  "description": "One deterministic causal-failure simulation skeleton, two apps: Cascade (cloud outage training) and Lifeline (disaster infrastructure resilience). Kiroween 2026 — Skeleton Crew.",
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "name": "kiroween-skeleton-crew",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "vitest run",
+    "test:contract": "vitest run apps/cascade/test/contract.test.ts apps/lifeline/test/contract.test.ts packages/skeleton-ui/test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "version": "0.1.0",
+  "workspaces": ["packages/*", "apps/*"],
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

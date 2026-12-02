@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Logs and local env
+*.log
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+
+# IMPORTANT (Kiroween 2026 rules): the /.kiro directory MUST be committed.
+# It is the evidence of how this project was built with Kiro.
+# Never add .kiro to this file.
+!.kiro/
