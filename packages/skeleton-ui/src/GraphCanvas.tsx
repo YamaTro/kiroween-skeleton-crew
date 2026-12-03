@@ -85,7 +85,26 @@ export function GraphCanvas({
         !severed &&
         (fromState === 'failed' || fromState === 'degraded') &&
         toState !== 'failed';
-      out.push({ from: e.from, to: e.to, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, severed, stress });
+      // Trim the line at both node boundaries: edges run centre-to-centre,
+      // and the node glyphs are painted over the line ends — an arrowhead
+      // placed at the centre would be hidden under the target node.
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      const trimStart = HALF + 2;
+      const trimEnd = HALF + 18; // node radius + arrowhead length
+      out.push({
+        from: e.from,
+        to: e.to,
+        x1: p1.x + ux * trimStart,
+        y1: p1.y + uy * trimStart,
+        x2: p2.x - ux * trimEnd,
+        y2: p2.y - uy * trimEnd,
+        severed,
+        stress,
+      });
     }
     return out.sort((a, b) => (a.from + '->' + a.to).localeCompare(b.from + '->' + b.to));
   }, [scenario, geometry, snapshot, severedKeys]);
