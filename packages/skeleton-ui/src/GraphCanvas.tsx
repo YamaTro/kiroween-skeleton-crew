@@ -102,7 +102,7 @@ export function GraphCanvas({
       >
         <defs>
           <marker id={markerId} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="var(--line)" />
+            <path d="M0,0 L8,4 L0,8 z" fill="var(--edge-line)" />
           </marker>
         </defs>
         {edges.map((e) => (
@@ -199,6 +199,37 @@ export function GraphCanvas({
           );
         })}
       </svg>
+      <div className="sk-legend" aria-label="Legend">
+        <span className="sk-legend-item">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" fill="var(--surface)" stroke="var(--ok)" strokeWidth="2" />
+            <path d="M5,8.2 L7.2,10.4 L11,5.8" stroke="var(--ok)" strokeWidth="2" fill="none" />
+          </svg>
+          Healthy
+        </span>
+        <span className="sk-legend-item">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <polygon points="8,2 14,13 2,13" fill="var(--surface-muted)" stroke="var(--warn)" strokeWidth="2" />
+          </svg>
+          Degraded
+        </span>
+        <span className="sk-legend-item">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="11" height="11" fill="var(--surface-muted)" stroke="var(--fail)" strokeWidth="2" />
+            <path d="M5.5,5.5 L10.5,10.5 M10.5,5.5 L5.5,10.5" stroke="var(--fail)" strokeWidth="2" />
+          </svg>
+          Failed
+        </span>
+        <span className="sk-legend-item">
+          <span className="sk-legend-line" aria-hidden="true" /> Depends on
+        </span>
+        <span className="sk-legend-item">
+          <span className="sk-legend-line sk-legend-line--stress" aria-hidden="true" /> Stressed
+        </span>
+        <span className="sk-legend-item">
+          <span className="sk-legend-line sk-legend-line--severed" aria-hidden="true" /> Severed
+        </span>
+      </div>
     </div>
   );
 }

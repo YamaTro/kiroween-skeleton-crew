@@ -34,7 +34,8 @@ faint blueprint grid. Both apps share this system; only the accent differs
 | `--surface-muted` | `#e7ddc8` | secondary panels |
 | `--ink` | `#14202b` | primary text on bone |
 | `--ink-muted` | `#4a5a68` | secondary text |
-| `--line` | `#14202b` | graph edges / borders on bone |
+| `--line` | `#14202b` | borders on bone |
+| `--edge-line` | `#8fb4d9` | graph edges on the blueprint backdrop (added 2026-12-04 for legibility: ink lines were unreadable on `--bg`) |
 | `--ok` | `#2e7d4f` | healthy |
 | `--warn` | `#b97a0f` | degraded |
 | `--fail` | `#b3352b` | failed |

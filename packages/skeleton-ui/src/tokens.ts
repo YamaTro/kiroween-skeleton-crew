@@ -65,9 +65,9 @@ export const GRAPH_LAYOUT = {
   /** Half node size, in units. */
   nodeHalfUnits: 1.8,
   labelOffsetUnits: 2.6,
-  columnGapUnits: 22,
-  rowGapUnits: 11,
-  marginUnits: 3,
+  columnGapUnits: 25,
+  rowGapUnits: 13,
+  marginUnits: 10,
 } as const;
 
 /**
@@ -94,6 +94,7 @@ export function tokenDeclarations(accent: AccentName = 'cascade'): string {
     `${CSS_VARS.ink}: ${TOKENS.ink}`,
     `${CSS_VARS.inkMuted}: ${TOKENS.inkMuted}`,
     `${CSS_VARS.line}: ${TOKENS.line}`,
+    '--edge-line: #8fb4d9', // graph edges on the blueprint backdrop (steering: design-tokens.md)
     `${CSS_VARS.ok}: ${TOKENS.ok}`,
     `${CSS_VARS.warn}: ${TOKENS.warn}`,
     `${CSS_VARS.fail}: ${TOKENS.fail}`,
@@ -190,9 +191,9 @@ export function themeCss(accent: AccentName = 'cascade'): string {
   border-radius: var(--radius);
   overflow: auto;
 }
-.sk-canvas svg { display: block; }
+.sk-canvas svg { display: block; width: 100%; height: auto; }
 .sk-edge {
-  stroke: var(--line);
+  stroke: var(--edge-line);
   stroke-width: 2;
 }
 .sk-edge--severed {
@@ -210,11 +211,28 @@ export function themeCss(accent: AccentName = 'cascade'): string {
   to { stroke-dashoffset: -24; }
 }
 .sk-node-label {
-  font-size: var(--text-sm);
-  fill: var(--ink);
+  font-size: 13px;
+  fill: var(--surface);
   font-family: var(--font-ui);
   text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
+.sk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space-unit) * 0.5) calc(var(--space-unit) * 2);
+  padding: calc(var(--space-unit) * 1) calc(var(--space-unit) * 1.5);
+  color: var(--surface);
+  font-size: var(--text-sm);
+  font-family: var(--font-ui);
+}
+.sk-legend-item { display: inline-flex; align-items: center; gap: calc(var(--space-unit) * 0.75); }
+.sk-legend-line { display: inline-block; width: 26px; border-top: 2px solid var(--edge-line); }
+.sk-legend-line--stress { border-top: 3px dashed var(--warn); }
+.sk-legend-line--severed { border-top: 2px dotted var(--ink-muted); }
 .sk-node--healthy { fill: var(--surface); stroke: var(--ok); }
 .sk-node--degraded { fill: var(--surface-muted); stroke: var(--warn); }
 .sk-node--failed { fill: var(--surface-muted); stroke: var(--fail); }
@@ -314,10 +332,16 @@ export function themeCss(accent: AccentName = 'cascade'): string {
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--space-unit) * 0.5);
+  margin-top: calc(var(--space-unit) * 1);
 }
 .skeleton-theme fieldset legend {
   font-size: var(--text-md);
-  padding: 0 calc(var(--space-unit) * 0.5);
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: calc(var(--space-unit) * 0.25) calc(var(--space-unit) * 1.25);
 }
 .sk-timeline-controls {
   display: flex;

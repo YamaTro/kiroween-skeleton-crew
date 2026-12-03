@@ -144,6 +144,7 @@ export function App(): JSX.Element {
     setPresetId(id);
     setIncidentId(null); // incident injections are scenario-specific
     setSelectedNodeId(null);
+    sim.reset(); // clear the previous preset's log, tick, and debrief state
   };
 
   const handleToggleMitigation = (id: string) => {
@@ -160,7 +161,19 @@ export function App(): JSX.Element {
   return (
     <div {...themeRootProps('cascade')}>
       <SkeletonThemeStyles accent="cascade" />
-      <style>{`body { margin: 0; background: ${TOKENS.bg}; }`}</style>
+      <style>{`
+        body { margin: 0; background: ${TOKENS.bg}; }
+        .skeleton-theme {
+          display: grid;
+          gap: calc(var(--space-unit) * 2);
+          padding: calc(var(--space-unit) * 2.5);
+          max-width: 1180px;
+          margin: 0 auto;
+        }
+        .skeleton-theme header h1 { color: var(--surface); font-size: 28px; }
+        .skeleton-theme header .sk-muted { color: #b9c9d8; }
+        .skeleton-theme header { display: grid; gap: calc(var(--space-unit) * 1); }
+      `}</style>
       <header>
         <h1>Cascade — Cloud Outage Training</h1>
         <p className="sk-muted">
@@ -237,6 +250,7 @@ export function App(): JSX.Element {
       />
 
       <EventFeed
+        key={`${presetId}-${incidentId ?? 'none'}`}
         events={sim.eventsUpToTick}
         nodeLabels={nodeLabels}
         atEnd={atEnd}

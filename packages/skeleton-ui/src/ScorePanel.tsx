@@ -25,8 +25,7 @@ export function ScorePanel({ scores, totalNodes }: ScorePanelProps): JSX.Element
         {scores.resilience}
       </p>
       <p>
-        <strong className={sev.className}>{sev.word}</strong>{' '}
-        <span className="sk-muted">(severity by word and color)</span>
+        <strong className={sev.className}>{sev.word}</strong>
       </p>
       <dl>
         <dt>Failed nodes (blast radius)</dt>
