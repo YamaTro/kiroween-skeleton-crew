@@ -102,7 +102,7 @@ export function GraphCanvas({
       >
         <defs>
           <marker id={markerId} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="var(--edge-line)" />
+            <path d="M0,0 L8,4 L0,8 z" style={{ fill: 'var(--edge-line)' }} />
           </marker>
         </defs>
         {edges.map((e) => (
